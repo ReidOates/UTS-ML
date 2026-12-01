@@ -1,12 +1,13 @@
+
+const form = document.getElementById("prediction-form");
+const resultBox = document.getElementById("result");
+const errorMessage = document.getElementById("error-message");
+
+const predictButton = document.getElementById("predict-button");
+const sampleButton = document.getElementById("sample-button");
+const resetButton = document.getElementById("reset-button");
+
 let modelParameters = null;
-
-const form = document.getElementById("predictionForm");
-
-const emptyResult = document.getElementById("emptyResult");
-const predictionResult = document.getElementById("predictionResult");
-
-const sampleButton = document.getElementById("sampleButton");
-const resetButton = document.getElementById("resetButton");
 
 const featureIds = [
     "variance",
@@ -15,180 +16,181 @@ const featureIds = [
     "entropy"
 ];
 
+// Memuat parameter model
 async function loadModel() {
     try {
-        const response = await fetch(
-            "../models/model_parameters.json"
-        );
+        const response = await fetch("models/model_parameters.json");
 
         if (!response.ok) {
-            throw new Error(
-                "File parameter model tidak ditemukan."
-            );
+            throw new Error("File parameter model tidak ditemukan.");
         }
 
         modelParameters = await response.json();
 
-        console.log("Model berhasil dimuat.");
+        if (
+            !modelParameters.scaler ||
+            !modelParameters.logistic_regression
+        ) {
+            throw new Error("Struktur parameter model tidak sesuai.");
+        }
 
-        document.getElementById(
-            "predictButton"
-        ).disabled = false;
+        if (
+            modelParameters.features.length !== 4 ||
+            modelParameters.scaler.mean.length !== 4 ||
+            modelParameters.scaler.scale.length !== 4 ||
+            modelParameters.logistic_regression.coefficients.length !== 4
+        ) {
+            throw new Error("Jumlah fitur pada model tidak sesuai.");
+        }
+
+        predictButton.disabled = false;
+        predictButton.innerHTML = 'Analisis Keaslian <span aria-hidden="true">→</span>';
 
     } catch (error) {
-        console.error(error);
-
-        document.getElementById(
-            "predictButton"
-        ).disabled = true;
-
-        alert(
-            "Model belum tersedia. Pastikan file model_parameters.json sudah disiapkan."
+        showError(
+            "Model gagal dimuat. Pastikan file model_parameters.json tersedia di folder docs/models."
         );
+
+        predictButton.disabled = true;
+        predictButton.textContent = "Model Tidak Tersedia";
+
+        console.error(error);
     }
 }
 
-function sigmoid(z) {
-    return 1 / (1 + Math.exp(-z));
+// Mengambil nilai input pengguna
+function getInputValues() {
+    return featureIds.map((id) => {
+        return Number(document.getElementById(id).value);
+    });
 }
 
-function predict(features) {
-    const params = modelParameters;
+// Menghitung probabilitas menggunakan Logistic Regression
+function predict(values) {
+    const scaler = modelParameters.scaler;
+    const logistic = modelParameters.logistic_regression;
 
-    const means = params.scaler.mean;
-    const scales = params.scaler.scale;
+    let z = Number(logistic.intercept);
 
-    const coefficients =
-        params.logistic_regression.coefficients;
+    for (let i = 0; i < values.length; i++) {
+        const standardizedValue =
+            (values[i] - scaler.mean[i]) / scaler.scale[i];
 
-    const intercept =
-        params.logistic_regression.intercept;
-
-    let z = intercept;
-
-    for (let i = 0; i < features.length; i++) {
-
-        const standardized =
-            (features[i] - means[i]) / scales[i];
-
-        z += standardized * coefficients[i];
+        z += logistic.coefficients[i] * standardizedValue;
     }
 
-    const probabilityForged = sigmoid(z);
+    // Sigmoid function
+    const probabilityClass1 = 1 / (1 + Math.exp(-z));
 
-    const threshold = params.threshold;
-
-    const predictedClass =
-        probabilityForged >= threshold ? 1 : 0;
+    const prediction = probabilityClass1 >= 0.5 ? 1 : 0;
 
     return {
-        predictedClass,
-        probabilityForged,
-        probabilityGenuine: 1 - probabilityForged
+        prediction,
+        probabilityClass0: 1 - probabilityClass1,
+        probabilityClass1
     };
 }
 
-function showResult(result) {
+// Menampilkan hasil prediksi
+function showResult(output) {
+    const {
+        prediction,
+        probabilityClass0,
+        probabilityClass1
+    } = output;
 
-    emptyResult.hidden = true;
-    predictionResult.hidden = false;
+    const isGenuine = prediction === 0;
 
-    const isForged = result.predictedClass === 1;
+    const predictedProbability = isGenuine
+        ? probabilityClass0
+        : probabilityClass1;
 
-    const predictedProbability = isForged
-        ? result.probabilityForged
-        : result.probabilityGenuine;
+    const percentage = (predictedProbability * 100).toFixed(2);
 
-    document.getElementById(
-        "resultIcon"
-    ).textContent = isForged ? "!" : "✓";
+    resultBox.hidden = false;
+    resultBox.className = "result-box";
 
-    document.getElementById(
-        "resultStatus"
-    ).textContent = "HASIL KLASIFIKASI";
+    if (isGenuine) {
+        resultBox.classList.add("genuine");
 
-    document.getElementById(
-        "resultTitle"
-    ).textContent = isForged
-        ? "Uang Palsu"
-        : "Uang Asli";
+        document.getElementById("result-indicator").textContent =
+            "KELAS 0";
 
-    document.getElementById(
-        "resultDescription"
-    ).textContent = isForged
-        ? "Model mengklasifikasikan data sebagai uang palsu."
-        : "Model mengklasifikasikan data sebagai uang asli.";
+        document.getElementById("result-title").textContent =
+            "Terklasifikasi sebagai Uang Asli";
 
-    document.getElementById(
-        "probabilityText"
-    ).textContent =
-        (predictedProbability * 100).toFixed(2) + "%";
+        document.getElementById("result-description").textContent =
+            "Berdasarkan karakteristik yang dimasukkan, model mengklasifikasikan data ke dalam kelas uang asli.";
+    } else {
+        resultBox.classList.add("forged");
 
-    document.getElementById(
-        "probabilityBar"
-    ).style.width =
-        (predictedProbability * 100) + "%";
+        document.getElementById("result-indicator").textContent =
+            "KELAS 1";
 
-    document.getElementById(
-        "genuineProbability"
-    ).textContent =
-        (result.probabilityGenuine * 100).toFixed(2) + "%";
+        document.getElementById("result-title").textContent =
+            "Terklasifikasi sebagai Uang Palsu";
 
-    document.getElementById(
-        "forgedProbability"
-    ).textContent =
-        (result.probabilityForged * 100).toFixed(2) + "%";
+        document.getElementById("result-description").textContent =
+            "Berdasarkan karakteristik yang dimasukkan, model mengklasifikasikan data ke dalam kelas uang palsu.";
+    }
 
-    document.getElementById(
-        "resultIcon"
-    ).style.background = isForged
-        ? "#fdebec"
-        : "#e9f2ee";
+    document.getElementById("probability-value").textContent =
+        percentage + "%";
 
-    document.getElementById(
-        "resultIcon"
-    ).style.color = isForged
-        ? "#dc3545"
-        : "#235347";
+    document.getElementById("probability-bar").style.width =
+        percentage + "%";
 
-    document.getElementById(
-        "probabilityBar"
-    ).style.background = isForged
-        ? "#dc3545"
-        : "#235347";
+    document.getElementById("probability-note").textContent =
+        "Probabilitas untuk kelas hasil prediksi model. Nilai ini bukan jaminan keaslian uang.";
 }
 
-form.addEventListener("submit", function(event) {
+// Menampilkan pesan kesalahan
+function showError(message) {
+    errorMessage.textContent = message;
+    errorMessage.hidden = false;
+}
 
+// Menyembunyikan pesan kesalahan
+function hideError() {
+    errorMessage.hidden = true;
+    errorMessage.textContent = "";
+}
+
+// Tombol analisis
+form.addEventListener("submit", function (event) {
     event.preventDefault();
 
+    hideError();
+
     if (!modelParameters) {
-        alert("Parameter model belum tersedia.");
+        showError("Model belum siap digunakan.");
         return;
     }
 
-    const values = featureIds.map(id => {
-        return Number(
-            document.getElementById(id).value
-        );
+    const values = getInputValues();
+
+    if (values.some(value => !Number.isFinite(value))) {
+        showError("Pastikan semua nilai fitur telah diisi dengan angka yang valid.");
+        return;
+    }
+
+    const output = predict(values);
+
+    showResult(output);
+
+    resultBox.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
     });
-
-    if (!values.every(Number.isFinite)) {
-        alert("Masukkan nilai fitur yang valid.");
-        return;
-    }
-
-    const result = predict(values);
-
-    console.log("Input:", values);
-    console.log("Prediction:", result);
-
-    showResult(result);
 });
 
-sampleButton.addEventListener("click", function() {
-
-    const sample = {
+// Tombol contoh data
+sampleButton.addEventListener("click", function () {
+    /*
+      Nilai contoh diambil dari baris pertama dataset.
+      Sesuaikan dengan data aktual jika contoh ini belum diperbarui.
+    */
+    const sampleValues = {
         variance: 3.6216,
         skewness: 8.6661,
         curtosis: -2.8073,
@@ -196,16 +198,33 @@ sampleButton.addEventListener("click", function() {
     };
 
     featureIds.forEach(id => {
-        document.getElementById(id).value = sample[id];
+        document.getElementById(id).value = sampleValues[id];
     });
 
+    hideError();
+    resultBox.hidden = true;
 });
 
-resetButton.addEventListener("click", function() {
-
-    predictionResult.hidden = true;
-    emptyResult.hidden = false;
-
+// Tombol reset
+resetButton.addEventListener("click", function () {
+    form.reset();
+    resultBox.hidden = true;
+    hideError();
 });
 
+// Tombol informasi setiap fitur
+document.querySelectorAll(".info-button").forEach(button => {
+    button.addEventListener("click", function () {
+        const targetId = this.dataset.target;
+        const target = document.getElementById(targetId);
+
+        const isHidden = target.hidden;
+
+        target.hidden = !isHidden;
+        this.setAttribute("aria-expanded", String(isHidden));
+        this.textContent = isHidden ? "−" : "?";
+    });
+});
+
+// Muat model ketika halaman dibuka
 loadModel();

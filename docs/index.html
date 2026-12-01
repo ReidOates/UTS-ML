@@ -1,242 +1,302 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>BanknoteCheck | Authentication System</title>
-
+    <meta name="description" content="BanknoteCheck - Demonstrasi klasifikasi keaslian uang kertas menggunakan Logistic Regression.">
+    <title>BanknoteCheck - Klasifikasi Uang Kertas</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
     <header class="navbar">
-        <div class="brand">
-            <div class="brand-icon">B</div>
-            <span>BanknoteCheck</span>
+        <div class="nav-container">
+            <a href="#" class="brand">
+                <span class="brand-icon">B</span>
+                <span>BanknoteCheck</span>
+            </a>
+            <span class="nav-label">Machine Learning Application</span>
         </div>
-
-        <span class="model-label">
-            Logistic Regression
-        </span>
     </header>
 
     <main class="container">
 
         <section class="hero">
             <span class="eyebrow">MACHINE LEARNING PROJECT</span>
-
-            <h1>Banknote Authentication System</h1>
-
+            <h1>Klasifikasi Keaslian<br>Uang Kertas</h1>
             <p>
-                Klasifikasi keaslian uang kertas berdasarkan
-                karakteristik statistik citra menggunakan
-                algoritma Logistic Regression.
+                Demonstrasi klasifikasi uang kertas menggunakan algoritma
+                <strong>Logistic Regression</strong> berdasarkan karakteristik
+                gambar yang telah diekstraksi menggunakan Wavelet Transform.
             </p>
         </section>
 
         <section class="content-grid">
 
-            <div class="card input-card">
-
-                <div class="section-heading">
+            <div class="main-card">
+                <div class="card-heading">
                     <div>
-                        <h2>Input Karakteristik</h2>
-                        <p>Masukkan empat nilai fitur dataset.</p>
+                        <h2>Analisis Uang Kertas</h2>
+                        <p>Masukkan empat nilai karakteristik hasil ekstraksi gambar.</p>
                     </div>
+                    <span class="status-label">Model aktif</span>
                 </div>
 
-                <form id="predictionForm">
+                <div class="notice">
+                    <span class="notice-icon">i</span>
+                    <p>
+                        <strong>Informasi penting:</strong>
+                        Nilai di bawah bukan nominal uang atau ukuran fisik.
+                        Nilai tersebut merupakan hasil analisis matematis dari
+                        gambar uang kertas.
+                    </p>
+                </div>
+
+                <form id="prediction-form">
 
                     <div class="form-group">
-                        <label for="variance">Variance</label>
-                        <input
-                            type="number"
-                            id="variance"
-                            step="any"
-                            required
-                            placeholder="Contoh: 3.6216"
-                        >
+                        <div class="label-row">
+                            <label for="variance">Variance (Varians)</label>
+                            <button type="button" class="info-button"
+                                aria-label="Informasi Variance"
+                                aria-expanded="false"
+                                aria-controls="info-variance"
+                                data-target="info-variance">?</button>
+                        </div>
+                        <input type="number" step="any" id="variance"
+                            placeholder="Contoh: 3.6216" required>
+                        <div class="feature-info" id="info-variance" hidden>
+                            <strong>Apa itu Variance?</strong>
+                            <p>
+                                Variance mengukur seberapa besar penyebaran
+                                pola intensitas gambar dari nilai rata-ratanya.
+                                Nilai ini menggambarkan tingkat variasi pola
+                                yang terdeteksi pada gambar uang kertas.
+                            </p>
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="skewness">Skewness</label>
-                        <input
-                            type="number"
-                            id="skewness"
-                            step="any"
-                            required
-                            placeholder="Contoh: 8.6661"
-                        >
+                        <div class="label-row">
+                            <label for="skewness">Skewness (Kemencengan)</label>
+                            <button type="button" class="info-button"
+                                aria-label="Informasi Skewness"
+                                aria-expanded="false"
+                                aria-controls="info-skewness"
+                                data-target="info-skewness">?</button>
+                        </div>
+                        <input type="number" step="any" id="skewness"
+                            placeholder="Contoh: 8.6661" required>
+                        <div class="feature-info" id="info-skewness" hidden>
+                            <strong>Apa itu Skewness?</strong>
+                            <p>
+                                Skewness menggambarkan tingkat kemencengan
+                                distribusi data. Fitur ini menunjukkan apakah
+                                sebaran pola intensitas gambar cenderung
+                                tidak simetris ke salah satu sisi.
+                            </p>
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="curtosis">Curtosis</label>
-                        <input
-                            type="number"
-                            id="curtosis"
-                            step="any"
-                            required
-                            placeholder="Contoh: -2.8073"
-                        >
+                        <div class="label-row">
+                            <label for="curtosis">Curtosis (Keruncingan)</label>
+                            <button type="button" class="info-button"
+                                aria-label="Informasi Curtosis"
+                                aria-expanded="false"
+                                aria-controls="info-curtosis"
+                                data-target="info-curtosis">?</button>
+                        </div>
+                        <input type="number" step="any" id="curtosis"
+                            placeholder="Contoh: -2.8073" required>
+                        <div class="feature-info" id="info-curtosis" hidden>
+                            <strong>Apa itu Curtosis?</strong>
+                            <p>
+                                Curtosis menggambarkan karakteristik bentuk
+                                distribusi data, terutama keruncingan dan
+                                bagian ekornya. Fitur ini membantu model
+                                mengenali perbedaan pola gambar.
+                            </p>
+                        </div>
                     </div>
 
                     <div class="form-group">
-                        <label for="entropy">Entropy</label>
-                        <input
-                            type="number"
-                            id="entropy"
-                            step="any"
-                            required
-                            placeholder="Contoh: -0.44699"
-                        >
+                        <div class="label-row">
+                            <label for="entropy">Entropy (Entropi)</label>
+                            <button type="button" class="info-button"
+                                aria-label="Informasi Entropy"
+                                aria-expanded="false"
+                                aria-controls="info-entropy"
+                                data-target="info-entropy">?</button>
+                        </div>
+                        <input type="number" step="any" id="entropy"
+                            placeholder="Contoh: -0.44699" required>
+                        <div class="feature-info" id="info-entropy" hidden>
+                            <strong>Apa itu Entropy?</strong>
+                            <p>
+                                Entropy mengukur tingkat ketidakberaturan
+                                atau kompleksitas pola data. Dalam konteks
+                                ini, nilainya menggambarkan karakteristik
+                                variasi pola pada gambar.
+                            </p>
+                        </div>
                     </div>
 
-                    <button type="submit" id="predictButton">
+                    <div class="form-actions">
+                        <button type="button" id="sample-button" class="btn-secondary">
+                            Isi Contoh Data
+                        </button>
+                        <button type="button" id="reset-button" class="btn-reset">
+                            Reset
+                        </button>
+                    </div>
+
+                    <button type="submit" id="predict-button" class="btn-primary">
                         Analisis Keaslian
-                    </button>
-
-                    <button
-                        type="button"
-                        id="sampleButton"
-                        class="secondary-button"
-                    >
-                        Gunakan Contoh Data
-                    </button>
-
-                    <button
-                        type="reset"
-                        id="resetButton"
-                        class="reset-button"
-                    >
-                        Reset Form
+                        <span aria-hidden="true">→</span>
                     </button>
 
                 </form>
 
-            </div>
-
-            <div class="card result-card">
-
-                <div class="section-heading">
-                    <div>
-                        <h2>Hasil Klasifikasi</h2>
-                        <p>Hasil prediksi model machine learning.</p>
+                <div id="result" class="result-box" hidden aria-live="polite">
+                    <div class="result-top">
+                        <span class="result-caption">HASIL KLASIFIKASI</span>
+                        <span id="result-indicator" class="result-indicator"></span>
                     </div>
-                </div>
-
-                <div id="emptyResult" class="empty-result">
-                    <div class="result-icon">?</div>
-
-                    <h3>Belum Ada Hasil</h3>
-
-                    <p>
-                        Masukkan nilai fitur untuk menjalankan
-                        proses klasifikasi.
-                    </p>
-                </div>
-
-                <div id="predictionResult" hidden>
-
-                    <div id="resultIcon" class="result-icon">
-                        ✓
-                    </div>
-
-                    <span id="resultStatus" class="result-status">
-                        -
-                    </span>
-
-                    <h2 id="resultTitle">-</h2>
-
-                    <p id="resultDescription">-</p>
+                    <h3 id="result-title">Hasil Prediksi</h3>
+                    <p id="result-description"></p>
 
                     <div class="probability-section">
-
                         <div class="probability-heading">
-                            <span>Probabilitas kelas prediksi</span>
-                            <strong id="probabilityText">0%</strong>
+                            <span>Probabilitas prediksi</span>
+                            <strong id="probability-value">0%</strong>
                         </div>
-
                         <div class="progress-track">
-                            <div
-                                id="probabilityBar"
-                                class="progress-bar"
-                            ></div>
+                            <div id="probability-bar" class="progress-bar"></div>
                         </div>
-
+                        <p id="probability-note" class="probability-note"></p>
                     </div>
-
-                    <div class="result-details">
-                        <div>
-                            <span>Probabilitas Asli</span>
-                            <strong id="genuineProbability">0%</strong>
-                        </div>
-
-                        <div>
-                            <span>Probabilitas Palsu</span>
-                            <strong id="forgedProbability">0%</strong>
-                        </div>
-                    </div>
-
                 </div>
 
-                <div class="disclaimer">
-                    <strong>Catatan:</strong>
-                    Hasil ini merupakan prediksi model berdasarkan
-                    fitur statistik yang dimasukkan, bukan
-                    verifikasi fisik uang kertas.
-                </div>
-
+                <p id="error-message" class="error-message" hidden></p>
             </div>
+
+            <aside class="side-card">
+                <h2>Bagaimana Cara Kerjanya?</h2>
+                <p class="side-intro">
+                    Aplikasi menggunakan empat tahapan utama untuk
+                    menghasilkan klasifikasi.
+                </p>
+
+                <div class="step">
+                    <span class="step-number">01</span>
+                    <div>
+                        <h3>Ekstraksi Fitur</h3>
+                        <p>
+                            Gambar uang kertas diproses menggunakan
+                            Wavelet Transform untuk memperoleh empat
+                            karakteristik numerik.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">02</span>
+                    <div>
+                        <h3>Input Data</h3>
+                        <p>
+                            Empat nilai hasil ekstraksi dimasukkan
+                            ke dalam aplikasi.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">03</span>
+                    <div>
+                        <h3>Proses Klasifikasi</h3>
+                        <p>
+                            Model Logistic Regression menganalisis
+                            nilai fitur berdasarkan pola yang telah
+                            dipelajari dari dataset.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <span class="step-number">04</span>
+                    <div>
+                        <h3>Hasil Prediksi</h3>
+                        <p>
+                            Sistem menampilkan hasil klasifikasi
+                            beserta probabilitas prediksinya.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="side-warning">
+                    <strong>Perlu diketahui</strong>
+                    <p>
+                        Aplikasi ini belum mendukung unggah atau pemindaian
+                        foto uang secara langsung. Pengguna harus memiliki
+                        nilai hasil ekstraksi fitur terlebih dahulu.
+                    </p>
+                </div>
+            </aside>
 
         </section>
 
-        <section class="info-card">
-
-            <h2>Tentang Model</h2>
-
+        <section class="explanation-card">
+            <h2>Mengenal Empat Karakteristik Fitur</h2>
             <p>
-                BanknoteCheck menggunakan algoritma Logistic
-                Regression yang telah dilatih menggunakan
-                dataset Banknote Authentication.
+                Keempat fitur berikut merupakan karakteristik statistik
+                yang diekstraksi dari gambar menggunakan Wavelet Transform.
             </p>
 
-            <div class="info-grid">
-
-                <div>
-                    <strong>1.372</strong>
-                    <span>Jumlah Data Standar</span>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <span class="feature-symbol">V</span>
+                    <h3>Variance</h3>
+                    <p>Mengukur tingkat penyebaran atau variasi pola data.</p>
                 </div>
-
-                <div>
-                    <strong>4</strong>
-                    <span>Fitur Prediksi</span>
+                <div class="feature-card">
+                    <span class="feature-symbol">S</span>
+                    <h3>Skewness</h3>
+                    <p>Menggambarkan kemencengan distribusi data.</p>
                 </div>
-
-                <div>
-                    <strong>2</strong>
-                    <span>Kategori Klasifikasi</span>
+                <div class="feature-card">
+                    <span class="feature-symbol">C</span>
+                    <h3>Curtosis</h3>
+                    <p>Menggambarkan keruncingan dan ekor distribusi data.</p>
                 </div>
-
-                <div>
-                    <strong>LR</strong>
-                    <span>Algoritma</span>
+                <div class="feature-card">
+                    <span class="feature-symbol">E</span>
+                    <h3>Entropy</h3>
+                    <p>Mengukur tingkat ketidakberaturan pola data.</p>
                 </div>
-
             </div>
+        </section>
 
+        <section class="disclaimer">
+            <strong>Disclaimer</strong>
+            <p>
+                BanknoteCheck merupakan proyek demonstrasi akademik
+                menggunakan dataset Banknote Authentication dan algoritma
+                Logistic Regression. Hasil prediksi bukan bukti resmi
+                keaslian uang dan tidak menggantikan pemeriksaan oleh
+                lembaga berwenang. Nilai fitur harus berasal dari proses
+                ekstraksi yang sesuai dengan dataset pelatihan.
+            </p>
         </section>
 
     </main>
 
     <footer>
-        <p>
-            BanknoteCheck — UTS Pembelajaran Mesin
-        </p>
+        <p>BanknoteCheck &copy; 2026 | Machine Learning Project</p>
+        <p>Logistic Regression · Wavelet Features</p>
     </footer>
 
     <script src="js/app.js"></script>
-
 </body>
 </html>
