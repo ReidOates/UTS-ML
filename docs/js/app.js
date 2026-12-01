@@ -19,7 +19,7 @@ const featureIds = [
 // Memuat parameter model
 async function loadModel() {
     try {
-        const response = await fetch("models/model_parameters.json");
+        const response = await fetch("/UTS-ML/models/model_parameters.json");
 
         if (!response.ok) {
             throw new Error("File parameter model tidak ditemukan.");
