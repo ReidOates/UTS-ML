@@ -1,4 +1,3 @@
-
 const form = document.getElementById("prediction-form");
 const resultBox = document.getElementById("result");
 const errorMessage = document.getElementById("error-message");
@@ -6,6 +5,12 @@ const errorMessage = document.getElementById("error-message");
 const predictButton = document.getElementById("predict-button");
 const sampleButton = document.getElementById("sample-button");
 const resetButton = document.getElementById("reset-button");
+
+if (!form || !resultBox || !errorMessage ||
+    !predictButton || !sampleButton || !resetButton) {
+    console.error("Elemen HTML aplikasi tidak ditemukan.");
+    throw new Error("Struktur HTML tidak cocok dengan app.js.");
+}
 
 let modelParameters = null;
 
